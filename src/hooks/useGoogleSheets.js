@@ -667,17 +667,26 @@ export const useGoogleSheets = () => {
               return { newTicket, nextSeq };
             });
 
-            setApplications((prev) => {
-              const updated = prev.map((a) =>
-                a.appId === appId ? { ...a, nextSequence: result.nextSeq } : a
+            const updatedApps = applications.map((a) =>
+              a.appId === appId ? { ...a, nextSequence: result.nextSeq } : a
+            );
+            const nextTicketsForSync = [
+              result.newTicket,
+              ...tickets.filter(
+                (t) => !(t.ticketId === result.newTicket.ticketId && t.appId === result.newTicket.appId)
+              ),
+            ];
+
+            setApplications((prev) =>
+              prev.map((a) => (a.appId === appId ? { ...a, nextSequence: result.nextSeq } : a))
+            );
+            setTickets((prevTickets) => {
+              const exists = prevTickets.some(
+                (t) => t.ticketId === result.newTicket.ticketId && t.appId === result.newTicket.appId
               );
-              setTickets((prevTickets) => {
-                const nextTickets = [result.newTicket, ...prevTickets];
-                syncDashboardInBackground(updated, nextTickets);
-                return nextTickets;
-              });
-              return updated;
+              return exists ? prevTickets : [result.newTicket, ...prevTickets];
             });
+            syncDashboardInBackground(updatedApps, nextTicketsForSync);
 
             return result.newTicket;
           } finally {
@@ -755,17 +764,24 @@ export const useGoogleSheets = () => {
               return { createdTickets, nextSeq: seq };
             });
 
-            setApplications((prev) => {
-              const updated = prev.map((a) =>
-                a.appId === appId ? { ...a, nextSequence: result.nextSeq } : a
-              );
-              setTickets((prevTickets) => {
-                const nextTickets = [...result.createdTickets.reverse(), ...prevTickets];
-                syncDashboardInBackground(updated, nextTickets);
-                return nextTickets;
-              });
-              return updated;
-            });
+            const createdDesc = [...result.createdTickets].reverse();
+            const createdKeys = new Set(createdDesc.map((t) => `${t.appId}:${t.ticketId}`));
+            const updatedApps = applications.map((a) =>
+              a.appId === appId ? { ...a, nextSequence: result.nextSeq } : a
+            );
+            const nextTicketsForSync = [
+              ...createdDesc,
+              ...tickets.filter((t) => !createdKeys.has(`${t.appId}:${t.ticketId}`)),
+            ];
+
+            setApplications((prev) =>
+              prev.map((a) => (a.appId === appId ? { ...a, nextSequence: result.nextSeq } : a))
+            );
+            setTickets((prevTickets) => [
+              ...createdDesc,
+              ...prevTickets.filter((t) => !createdKeys.has(`${t.appId}:${t.ticketId}`)),
+            ]);
+            syncDashboardInBackground(updatedApps, nextTicketsForSync);
 
             return result.createdTickets;
           } finally {

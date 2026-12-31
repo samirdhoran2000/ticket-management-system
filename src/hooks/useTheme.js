@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { LOCAL_STORAGE_KEYS } from '../constants';
+import { LOCAL_STORAGE_KEYS, THEME_ACCENTS } from '../constants';
+
+const VALID_ACCENTS = new Set(THEME_ACCENTS.map((a) => a.id));
 
 export const useTheme = () => {
   const [theme, setTheme] = useState(() => {
@@ -9,6 +11,11 @@ export const useTheme = () => {
       return 'dark';
     }
     return 'dark';
+  });
+
+  const [accent, setAccent] = useState(() => {
+    const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME_ACCENT);
+    return stored && VALID_ACCENTS.has(stored) ? stored : 'teal';
   });
 
   useEffect(() => {
@@ -21,9 +28,14 @@ export const useTheme = () => {
     localStorage.setItem(LOCAL_STORAGE_KEYS.THEME, theme);
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-accent', accent);
+    localStorage.setItem(LOCAL_STORAGE_KEYS.THEME_ACCENT, accent);
+  }, [accent]);
+
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  return { theme, setTheme, toggleTheme };
+  return { theme, setTheme, toggleTheme, accent, setAccent };
 };

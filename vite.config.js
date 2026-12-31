@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/ticket-management-system/'
+  base: '/ticket-management-system/',
+  server:{
+    host:true
+  }
 
 });

@@ -57,7 +57,7 @@ function App() {
     importTicketsBatch,
   } = useGoogleSheets();
 
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, accent, setAccent } = useTheme();
   const toast = useToast();
 
   // Navigation & UI state
@@ -364,6 +364,8 @@ function App() {
               syncing={syncing}
               theme={theme}
               onToggleTheme={toggleTheme}
+              accent={accent}
+              onChangeAccent={setAccent}
               onRefresh={handleRefresh}
               onReapplyFormatting={handleReapplyFormatting}
               onSwitchSpreadsheet={disconnectSpreadsheet}

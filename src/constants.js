@@ -11,8 +11,18 @@ export const LOCAL_STORAGE_KEYS = {
   SELECTED_SHEET_GID: 'ticket_mgmt_selected_sheet_gid',
   ALL_SHEETS: 'ticket_mgmt_all_sheets',
   THEME: 'ticket_mgmt_theme',
+  THEME_ACCENT: 'ticket_mgmt_accent',
   SIDEBAR_COLLAPSED: 'ticket_mgmt_sidebar_collapsed',
 };
+
+export const THEME_ACCENTS = [
+  { id: 'teal', label: 'Ocean Teal', swatch: '#0d9488' },
+  { id: 'emerald', label: 'Forest Emerald', swatch: '#059669' },
+  { id: 'blue', label: 'Cobalt Blue', swatch: '#2563eb' },
+  { id: 'amber', label: 'Warm Amber', swatch: '#d97706' },
+  { id: 'rose', label: 'Coral Rose', swatch: '#e11d48' },
+  { id: 'indigo', label: 'Classic Indigo', swatch: '#4f46e5' },
+];
 
 export const SYSTEM_SHEETS = {
   DASHBOARD: 'Dashboard',
@@ -110,9 +120,9 @@ export const CHART_COLORS = {
   statuses: {
     Backlog: '#94a3b8',
     'To Do': '#64748b',
-    'In Progress': '#6366f1',
+    'In Progress': '#0d9488',
     'On Hold': '#f59e0b',
-    'In Review': '#8b5cf6',
+    'In Review': '#06b6d4',
     Testing: '#06b6d4',
     Reopened: '#f97316',
     Done: '#10b981',
@@ -126,7 +136,7 @@ export const CHART_COLORS = {
   },
   types: {
     Bug: '#ef4444',
-    Feature: '#6366f1',
+    Feature: '#0d9488',
     Improvement: '#10b981',
     Task: '#3b82f6',
     'Technical Debt': '#f59e0b',
