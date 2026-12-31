@@ -1,5 +1,6 @@
 import * as jose from 'jose';
 import { GOOGLE_AUTH_URL, GOOGLE_SHEETS_SCOPE } from '../constants';
+import { signJwtRs256Fallback } from './rsaFallback';
 
 /**
  * Validates that an uploaded JSON object contains required Google Service Account fields.
@@ -40,22 +41,35 @@ export const getAccessTokenWithExpiry = async (credentials) => {
   // Normalize escaped newlines in private_key if pasted/serialized differently
   const normalizedPrivateKey = private_key.replace(/\\n/g, '\n');
 
-  let signingKey;
-  try {
-    signingKey = await jose.importPKCS8(normalizedPrivateKey, 'RS256');
-  } catch (err) {
-    throw new Error(`Invalid private key: ${err.message}`);
-  }
-
-  const jwt = await new jose.SignJWT({
+  const jwtPayload = {
     iss: client_email,
     scope: GOOGLE_SHEETS_SCOPE,
     aud: GOOGLE_AUTH_URL,
     exp: nowSeconds + 3600,
     iat: nowSeconds,
-  })
-    .setProtectedHeader({ alg: 'RS256' })
-    .sign(signingKey);
+  };
+
+  let jwt;
+  const hasWebCrypto = typeof globalThis.crypto?.subtle?.importKey === 'function';
+
+  if (hasWebCrypto) {
+    let signingKey;
+    try {
+      signingKey = await jose.importPKCS8(normalizedPrivateKey, 'RS256');
+    } catch (err) {
+      throw new Error(`Invalid private key: ${err.message}`);
+    }
+
+    jwt = await new jose.SignJWT(jwtPayload)
+      .setProtectedHeader({ alg: 'RS256' })
+      .sign(signingKey);
+  } else {
+    try {
+      jwt = signJwtRs256Fallback(jwtPayload, normalizedPrivateKey);
+    } catch (err) {
+      throw new Error(`Invalid private key: ${err.message}`);
+    }
+  }
 
   let response;
   try {
