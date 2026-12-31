@@ -12,6 +12,21 @@ export const getTodayISO = () => {
 };
 
 /**
+ * Returns current local date and time in YYYY-MM-DD HH:mm:ss format.
+ * Lexicographically sortable and compatible with Google Sheets & Date parsing.
+ */
+export const getNowDateTimeISO = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+};
+
+/**
  * Extracts a Google Spreadsheet ID from either a full URL or raw ID string.
  * @param {string} input
  * @returns {string}
@@ -135,7 +150,7 @@ export const ticketToRow = (ticket) => [
   ticket.ticketType || 'Task',
   ticket.priority || 'Medium',
   ticket.status || 'Backlog',
-  ticket.createdDate || getTodayISO(),
+  ticket.createdDate || getNowDateTimeISO(),
   ticket.module || '',
   ticket.assignee || '',
   ticket.environment || '',

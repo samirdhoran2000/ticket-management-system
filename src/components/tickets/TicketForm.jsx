@@ -8,7 +8,7 @@ import {
   STATUSES,
   TICKET_TYPES,
 } from '../../constants';
-import { formatTicketId, getTodayISO } from '../../utils/ticketUtils';
+import { formatTicketId, getNowDateTimeISO, getTodayISO } from '../../utils/ticketUtils';
 
 /**
  * Reusable TicketForm component for BOTH Create and Edit operations.
@@ -37,7 +37,7 @@ const TicketForm = ({
     ticketType: 'Bug',
     priority: 'Medium',
     status: 'Backlog',
-    createdDate: getTodayISO(),
+    createdDate: getNowDateTimeISO(),
     module: '',
     assignee: '',
     environment: '',
@@ -73,7 +73,7 @@ const TicketForm = ({
         ticketType: initialTicket.ticketType || 'Task',
         priority: initialTicket.priority || 'Medium',
         status: initialTicket.status || 'Backlog',
-        createdDate: initialTicket.createdDate || getTodayISO(),
+        createdDate: initialTicket.createdDate || getNowDateTimeISO(),
         module: initialTicket.module || '',
         assignee: initialTicket.assignee || '',
         environment: initialTicket.environment || '',
@@ -109,7 +109,7 @@ const TicketForm = ({
         ticketType: 'Bug',
         priority: 'Medium',
         status: 'Backlog',
-        createdDate: getTodayISO(),
+        createdDate: getNowDateTimeISO(),
         module: '',
         assignee: '',
         environment: '',
@@ -183,7 +183,8 @@ const TicketForm = ({
     if (!form.ticketType) nextErrors.ticketType = 'Ticket type is required.';
     if (!form.priority) nextErrors.priority = 'Priority is required.';
     if (!form.status) nextErrors.status = 'Status is required.';
-    if (form.dueDate && form.createdDate && form.dueDate < form.createdDate) {
+    const createdDateOnly = form.createdDate ? form.createdDate.slice(0, 10) : '';
+    if (form.dueDate && createdDateOnly && form.dueDate < createdDateOnly) {
       nextErrors.dueDate = 'Due date cannot be earlier than Created Date.';
     }
     setErrors(nextErrors);
@@ -254,7 +255,7 @@ const TicketForm = ({
             <label className="flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-zinc-400 mb-1">
               <Lock className="w-3 h-3" /> Created Date
             </label>
-            <input type="date" value={form.createdDate} disabled className={inputClass} />
+            <input type="text" value={form.createdDate} disabled className={`${inputClass} font-mono`} />
           </div>
         </div>
 

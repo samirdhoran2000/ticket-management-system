@@ -1,5 +1,5 @@
 import { TICKET_HEADERS, TICKET_TYPES, PRIORITIES, STATUSES, SEVERITIES } from '../constants';
-import { ticketToRow, getTodayISO } from './ticketUtils';
+import { ticketToRow, getTodayISO, getNowDateTimeISO } from './ticketUtils';
 
 /**
  * Escapes a value for CSV RFC-4180 compliance.
@@ -149,7 +149,7 @@ export const mapCsvToTicketPayloads = (csvText) => {
     if (!title) continue;
 
     const status = normalizeOption(get(col.status), STATUSES, 'Backlog');
-    const createdDate = get(col.createdDate) || getTodayISO();
+    const createdDate = get(col.createdDate) || getNowDateTimeISO();
     const completedDate =
       status === 'Done' ? get(col.completedDate) || getTodayISO() : get(col.completedDate);
 

@@ -11,6 +11,7 @@ import {
   computeDashboardStats,
   extractSpreadsheetId,
   formatTicketId,
+  getNowDateTimeISO,
   getTodayISO,
   rowToApplication,
   rowToTicket,
@@ -631,7 +632,7 @@ export const useGoogleSheets = () => {
                 candidateId = formatTicketId(app.prefix, seq);
               }
 
-              const createdDate = getTodayISO();
+              const createdDate = getNowDateTimeISO();
               const completedDate =
                 payload.status === 'Done' ? payload.completedDate || getTodayISO() : '';
               const startedDate =
@@ -739,7 +740,7 @@ export const useGoogleSheets = () => {
                 const t = {
                   ...payload,
                   ticketId: candidateId,
-                  createdDate: payload.createdDate || getTodayISO(),
+                  createdDate: payload.createdDate || getNowDateTimeISO(),
                   completedDate:
                     payload.status === 'Done' ? payload.completedDate || getTodayISO() : '',
                   appId: app.appId,

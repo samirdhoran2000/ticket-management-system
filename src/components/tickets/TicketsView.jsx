@@ -115,6 +115,9 @@ const TicketsView = ({
         const vb = String(b[sortBy] || '').toLowerCase();
         cmp = va.localeCompare(vb);
       }
+      if (cmp === 0 && sortBy !== 'ticketId') {
+        cmp = String(a.ticketId || '').localeCompare(String(b.ticketId || ''));
+      }
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return copy;
